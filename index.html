@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gooxxy · Budget 2027</title>
+<meta name="claude:search" content="Painel interativo do orçamento 2027 de uma distribuidora atacadista: compra versus desconto, faturamento versus desconto, margem comercial mensalizada e aberta por indústria, desafios de % do PDV na compra e na venda e premissas. Navegação por menu lateral verde, cartões de indicadores, gráficos de barras e linhas e tabelas que abrem ao clicar. Funciona como apresentação executiva ou site de budget.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: executiva, direta, números grandes, pouco texto (padrão painel Gooxxy)
+   IDEA: um book de budget que se folheia por seções, com aberturas por indústria
+   PICTURE: gráfico mensal 2026 x 2027 de faturamento e margem logo na abertura
+   COLOUR/TYPE: verde escuro dominante, verde vivo nos números, fundo claro; Poppins
+   LAYOUT: menu lateral fixo, cabeçalho com tela cheia/PDF, blocos com cartões e aberturas */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f4,#0d1512);--card:light-dark(#fff,#15201b);--ink:light-dark(#10241b,#e8f0ec);--mut:light-dark(#5d6f66,#9bb0a6);--line:light-dark(#dde6e1,#26342d);--g1:#0b3d2e;--g2:light-dark(#14a04f,#34d27a);--viv:#34d27a;--old:light-dark(#a9bdb3,#5b7166);--neg:light-dark(#b4412f,#ff8a76);--hl:light-dark(#e9f6ee,#173225);--bar:light-dark(#0b3d2e,#2e9a5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.side{position:fixed;inset:0 auto 0 0;width:232px;background:var(--g1);color:#fff;padding:26px 18px;display:flex;flex-direction:column;gap:22px;z-index:20}
+.logo{font-weight:700;font-size:28px;letter-spacing:-.02em}.logo b{color:var(--viv)}
+.logo small{display:block;font-size:13px;font-weight:500;opacity:.7;letter-spacing:0}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav a{color:#d5e7dd;text-decoration:none;padding:10px 12px;border-radius:10px;font-size:15px;min-height:44px;display:flex;align-items:center}
+.side nav a:hover,.side nav a:focus-visible{background:#ffffff14;color:#fff;outline:none}
+.side nav a.on{background:#ffffff1f;color:#fff;box-shadow:inset 3px 0 0 var(--viv)}
+.side .src{margin-top:auto;font-size:13px;opacity:.65;line-height:1.4;overflow-wrap:anywhere}
+main{margin-left:232px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px max(3vw,16px)}
+.top h1{font-size:18px;font-weight:600}.top p{margin:0;font-size:14px;color:var(--mut)}
+.top .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--g2)}.btn:focus-visible,select:focus-visible,.chip:focus-visible{outline:2px solid var(--g2);outline-offset:2px}
+.mnav{display:none}
+@media(max-width:900px){.side{display:none}main{margin-left:0}.mnav{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px}.mnav a{flex:none;font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--card)}.mnav a.on{background:var(--g1);color:#fff;border-color:var(--g1)}}
+</style>
+<aside class="side">
+  <div class="logo">goo<b>xx</b>y<small>Budget 2027</small></div>
+  <nav id="nav">
+    <a href="#visao">Visão geral</a>
+    <a href="#compra">Compra x desconto</a>
+    <a href="#faturamento">Faturamento x desconto</a>
+    <a href="#margem">Margem comercial</a>
+    <a href="#desafios">Desafios</a>
+    <a href="#premissas">Premissas</a>
+  </nav>
+  <div class="src">Fonte: Custo_Faturamento_Budget_2027_vOps (abas Detalhe, Bases 2026 e Controle).</div>
+</aside>
+<main>
+<header class="top">
+  <div><h1>Budget 2027 · Compras, faturamento e margem</h1><p>Realizado jan–set/2026 x Orçamento jan–dez/2027</p></div>
+  <span class="sp"></span>
+  <button class="btn" id="bTheme" type="button" aria-label="Alternar modo claro e escuro">Modo escuro</button>
+  <button class="btn" id="bFull" type="button">Tela cheia</button>
+  <button class="btn" id="bPdf" type="button">Exportar PDF</button>
+  <nav class="mnav" id="mnav"><a href="#visao">Visão geral</a><a href="#compra">Compra</a><a href="#faturamento">Faturamento</a><a href="#margem">Margem</a><a href="#desafios">Desafios</a><a href="#premissas">Premissas</a></nav>
+</header>
+<div id="toast" role="status" style="position:fixed;right:16px;bottom:16px;z-index:30;background:var(--g1);color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;max-width:340px;display:none"></div>
+
+<style>
+.sec{padding:clamp(28px,4vw,56px) max(3vw,16px);border-bottom:1px solid var(--line);max-width:1320px}
+.eyebrow{font-size:14px;color:var(--g2);font-weight:600;margin-bottom:6px}
+.sec h2{font-size:clamp(26px,3.2vw,40px);font-weight:700;max-width:30ch}
+.lead{color:var(--mut);max-width:72ch;margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:24px 0}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.k .l{font-size:14px;color:var(--mut)}.k .v{font-size:clamp(26px,2.6vw,34px);font-weight:700;line-height:1.15;color:var(--ink)}
+.k .v small{display:block;font-size:15px;font-weight:500;color:var(--mut);white-space:normal;line-height:1.3}
+.k .c{font-size:14px;color:var(--mut);margin-top:4px}.k .c b{color:var(--g2);font-weight:600}.k .c b.n{color:var(--neg)}
+.k.dark{background:var(--g1);border-color:var(--g1);color:#fff}.k.dark .l,.k.dark .c,.k.dark .v small{color:#cfe3d8}.k.dark .v{color:var(--viv)}.k.dark .c b{color:#fff}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.kpis{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.ph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.ph h3{font-size:18px;font-weight:600}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.leg i.ln{height:3px;border-radius:2px;vertical-align:3px;width:16px}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:13px Poppins,sans-serif;fill:var(--mut)}
+.tip{position:absolute;display:none;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;box-shadow:0 8px 24px #0003;pointer-events:none;min-width:220px}
+.tip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.tip i.ln{height:3px;width:14px;vertical-align:3px}.tip small{color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+details.op{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+details.op>summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:10px}
+details.op>summary::before{content:"+";display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--hl);color:var(--g2);font-weight:700}
+details.op[open]>summary::before{content:"–"}
+details.op>.in{padding:0 18px 18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mut);font-size:13px;position:sticky;top:0;background:var(--card)}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:150px}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+tr.cl{cursor:pointer}tr.cl:hover td{background:var(--hl)}tr.sel td{background:var(--hl)}
+td.pos{color:var(--g2)}td.neg{color:var(--neg)}
+.tsk{max-height:440px;overflow:auto}
+</style>
+
+<section class="sec" id="visao">
+  <div class="eyebrow">Visão geral</div>
+  <h2>R$ 200 milhões de faturamento com 33% de margem comercial em 2027</h2>
+  <p class="lead">O orçamento triplica a operação realizada até setembro de 2026 e exige margem 8,4 pontos maior (de 24,6% para 33,0% da receita). Os números abaixo comparam o orçamento anual com o realizado de jan–set/2026.</p>
+  <div class="kpis" id="kVisao"></div>
+  <div class="panel">
+    <div class="ph"><h3>Faturamento mensal e margem comercial</h3>
+      <div class="leg"><span><i style="background:var(--old)"></i>Realizado 2026</span><span><i style="background:var(--bar)"></i>Budget 2027</span><span><i class="ln" style="background:var(--viv)"></i>Margem % 2027</span><span><i class="ln" style="background:var(--mut)"></i>Margem % 2026</span></div></div>
+    <div class="fig" id="cVisao"><svg></svg></div>
+    <p class="note">Passe o mouse sobre um mês para ver os valores em reais. Barras = faturamento (eixo esquerdo); linhas = margem em % da receita (eixo direito). Out–dez/2026 ainda sem realizado.</p>
+  </div>
+</section>
+
+<section class="sec" id="compra">
+  <div class="eyebrow">Compra x desconto</div>
+  <h2 id="hCompra"></h2>
+  <p class="lead">Desconto de entrada = 1 − compra bruta ÷ PDV das caixas compradas. O orçamento reajusta custo e PDV pelo mesmo índice de categoria, preservando o desconto de 2026 em cada SKU.</p>
+  <div class="kpis" id="kCompra"></div>
+  <div class="panel">
+    <div class="ph"><h3>Compra bruta mensal e desconto médio de entrada</h3>
+      <div class="leg"><span><i style="background:var(--old)"></i>Compra 2026</span><span><i style="background:var(--bar)"></i>Compra 2027</span><span><i class="ln" style="background:var(--viv)"></i>Desconto 2027</span><span><i class="ln" style="background:var(--mut)"></i>Desconto 2026</span></div></div>
+    <div class="fig" id="cCompra"><svg></svg></div>
+    <p class="note">Passe o mouse sobre um mês para ver os valores em reais. O desconto realizado oscila mês a mês pelo mix de indústrias compradas; no orçamento o mix é estável.</p>
+  </div>
+  <details class="op" data-print><summary>Ver compra e desconto por indústria</summary><div class="in scroll"><p class="note" style="margin-top:0">Valores em reais. “Desconto de compra” = quanto abaixo do PDV a Gooxxy compra. “Diferença” = desconto 2027 menos desconto 2026.</p><table id="tCompra"></table></div></details>
+</section>
+
+<section class="sec" id="faturamento">
+  <div class="eyebrow">Faturamento x desconto</div>
+  <h2 id="hFat"></h2>
+  <p class="lead">Desconto de saída = 1 − faturamento ÷ PDV das caixas vendidas. Quanto menor o desconto concedido, mais perto do PDV a Gooxxy vende.</p>
+  <div class="kpis" id="kFat"></div>
+  <div class="panel">
+    <div class="ph"><h3>Faturamento mensal e desconto médio de saída</h3>
+      <div class="leg"><span><i style="background:var(--old)"></i>Faturamento 2026</span><span><i style="background:var(--bar)"></i>Faturamento 2027</span><span><i class="ln" style="background:var(--viv)"></i>Desconto 2027</span><span><i class="ln" style="background:var(--mut)"></i>Desconto 2026</span></div></div>
+    <div class="fig" id="cFat"><svg></svg></div>
+    <p class="note">Passe o mouse sobre um mês para ver os valores em reais.</p><p class="note" id="nFat"></p>
+  </div>
+  <details class="op" data-print><summary>Ver faturamento e desconto por indústria</summary><div class="in scroll"><p class="note" style="margin-top:0">Valores em reais. “% do faturamento” = peso da indústria no faturamento total do ano. “Desconto de venda” = quanto abaixo do PDV a Gooxxy vende.</p><table id="tFat"></table></div></details>
+</section>
+
+<style>
+.filt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 0}
+.filt label{font-size:14px;color:var(--mut)}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;font-size:16px;max-width:100%}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--g1);border-color:var(--g1);color:#fff}
+.sku{padding:6px 0 4px}.sku h4{margin:4px 0 8px;font-size:15px}
+</style>
+<section class="sec" id="margem">
+  <div class="eyebrow">Margem comercial</div>
+  <h2 id="hMg">Margem comercial sobe de 24,6% para 33,0% da receita</h2>
+  <p class="lead">Margem comercial = faturamento − custo das mercadorias. Realizado 2026 usa o CPV da base de margem; o orçamento usa a compra projetada (CMV). Escolha uma indústria para abrir os números.</p>
+  <div class="filt"><label for="fInd">Ver por indústria (fornecedor)</label><select id="fInd"></select></div>
+  <div class="kpis" id="kMg"></div>
+  <div class="panel">
+    <div class="ph"><h3 id="tMgChart">Mensalização: faturamento, compra e margem</h3>
+      <div class="leg"><span><i style="background:var(--old)"></i>Faturamento 2026</span><span><i style="background:var(--bar)"></i>Faturamento 2027</span><span><i class="ln" style="background:var(--viv)"></i>Margem % 2027</span><span><i class="ln" style="background:var(--mut)"></i>Margem % 2026</span></div></div>
+    <div class="fig" id="cMg"><svg></svg></div>
+    <p class="note">Passe o mouse sobre um mês para ver os valores em reais. Barras = faturamento (eixo esquerdo); linhas = margem em % da receita (eixo direito). Mês em que as devoluções superaram as vendas fica sem barra e o valor aparece ao passar o mouse.</p>
+  </div>
+  <details class="op" data-print><summary>Abrir mensalização</summary><div class="in scroll"><table id="tMes"></table></div></details>
+  <details class="op" data-print open><summary>Descontos médios de compra e venda por indústria</summary><div class="in">
+    <p class="note" style="margin-top:0">Ordenado pelo faturamento 2027. “Ganho sobre o PDV” = diferença entre o % do PDV de venda e o de compra. Clique numa indústria para filtrar o bloco e ver os principais SKUs.</p>
+    <div class="scroll"><table id="tInd"></table></div></div></details>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.db{display:grid;grid-template-columns:150px 330px minmax(0,1fr) 220px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.db:last-child{border-bottom:0}
+.trk{position:relative;height:22px}
+.trk::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:var(--line)}
+.trk .bar{position:absolute;top:9px;height:4px;border-radius:2px;background:var(--g2);opacity:.35}
+.trk .d{position:absolute;top:4px;width:14px;height:14px;border-radius:50%;margin-left:-7px}
+.trk .d.e{background:var(--old)}.trk .d.b{background:var(--g1);box-shadow:0 0 0 2px var(--card)}
+:root[data-theme=dark] .trk .d.b{background:var(--viv)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .trk .d.b{background:var(--viv)}}
+.leg i.bd{background:var(--g1)}:root[data-theme=dark] .leg i.bd{background:var(--viv)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .leg i.bd{background:var(--viv)}}
+.db .r{text-align:right}.db .r b{font-weight:600}
+.db.hd{font-size:13px;color:var(--mut);font-weight:600;padding-top:0}.db .rs{text-align:right}.db .rs small{color:var(--mut);margin-left:6px}
+@media(max-width:1000px){.db{grid-template-columns:130px minmax(0,1fr) 200px}.db .rs{grid-column:1/-1;text-align:left}.db.hd .rs{display:none}}
+@media(max-width:560px){.db{grid-template-columns:96px minmax(0,1fr);}.db .r{grid-column:1/-1;text-align:left}.db.hd{display:none}}
+.call{background:var(--g1);color:#fff;border-radius:16px;padding:18px 20px;margin-top:14px}
+.call b{color:var(--viv)}
+.call ul{margin:8px 0 0;padding-left:20px}.call li{margin:4px 0}
+</style>
+<section class="sec" id="desafios">
+  <div class="eyebrow">Desafios</div>
+  <h2>Vender mais perto do PDV sem perder o desconto de compra</h2>
+  <p class="lead">% do PDV realizado em jan–set/2026 comparado com o orçamento. Na compra, quanto menor o %, melhor; na venda, cada indústria precisa sustentar o % do PDV que garante 33% de margem.</p>
+  <div class="filt"><span style="font-size:14px;color:var(--mut)">Orçamento comparado</span>
+    <button class="chip on" data-per="12" type="button">Ano 2027</button><button class="chip" data-per="9" type="button">Jan–set 2027</button></div>
+  <div class="kpis" id="kDes"></div>
+  <p class="note" style="margin-top:-8px">Valores em reais: 2026 tem só jan–set realizado. Para comparar os mesmos meses, escolha “Jan–set 2027” acima.</p>
+  <div class="two">
+    <div class="panel"><div class="ph"><h3>Compras por indústria: valor em reais e % do PDV</h3><div class="leg"><span><i style="background:var(--old);border-radius:50%"></i>Realizado 26</span><span><i class="bd" style="border-radius:50%"></i>Orçamento</span></div></div><p class="note" style="margin:0 0 6px">O orçamento mantém a mesma condição de compra de 2026 em todos os produtos: custo e PDV sobem pelo mesmo reajuste da categoria.</p><div id="dbC"></div></div>
+    <div class="panel"><div class="ph"><h3>Vendas por indústria: valor em reais e % do PDV</h3><div class="leg"><span><i style="background:var(--old);border-radius:50%"></i>Realizado 26</span><span><i class="bd" style="border-radius:50%"></i>Orçamento</span></div></div><p class="note" style="margin:0 0 6px">Quanto a indústria precisa vender, em % do PDV, para chegar a 33% de margem.</p><div id="dbV"></div></div>
+  </div>
+  <p class="note">Como ler: bolinha cinza = realizado 2026; bolinha verde = orçamento. “Pontos” = diferença entre os dois percentuais (ex.: de 33,1% para 35,7% = +2,6 pontos). Na venda, número em vermelho = a indústria precisa vender mais caro (mais perto do PDV) do que vendeu em 2026; verde = há folga.</p>
+  <div class="call" id="callDes"></div>
+</section>
+
+<style>
+.prem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+@media(max-width:1000px){.prem{grid-template-columns:minmax(0,1fr)}}
+.prem ol{margin:6px 0 0;padding-left:20px}.prem li{margin:6px 0}
+</style>
+<section class="sec" id="premissas">
+  <div class="eyebrow">Premissas</div>
+  <h2>Premissas de compras e vendas do orçamento</h2>
+  <div class="kpis" id="kPre"></div>
+  <div class="prem">
+    <div class="panel"><h3 style="font-size:18px">Compras</h3><ol>
+      <li>Meta de compra (CMV) de R$ 134,0 mi distribuída 100% pelos SKUs com compras em 2026, pelo potencial de custo de cada um.</li>
+      <li>Custo de referência por caixa = compra bruta 2026 ÷ caixas compradas 2026, reajustado pelo índice da categoria. Custos não são alterados para fechar metas.</li>
+      <li>Sem reserva para novos produtos; SKU sem compra histórica não recebe volume.</li>
+      <li>SKU sem categoria SAP usa o reajuste médio de 5,3% (média dos cinco índices, autorizada em 23/11/2026).</li>
+      <li>PDV ausente não bloqueia compra: 73 SKUs compram sem PDV e ficam fora do cálculo de desconto.</li>
+    </ol></div>
+    <div class="panel"><h3 style="font-size:18px">Vendas</h3><ol>
+      <li>Meta de receita de R$ 200,0 mi em rampa mensal de R$ 12 mi (jan) a R$ 20 mi (dez).</li>
+      <li>Preço de venda por caixa = custo 2027 ÷ (1 − 33%), arredondado a 2 casas; faturamento = preço × caixas do mês.</li>
+      <li>Caixas compradas = caixas vendidas no mês (sem formação de estoque).</li>
+      <li>Ajustes de mix redistribuem caixas entre itens da mesma indústria para fechar a meta de cada mês, preservando o total de caixas.</li>
+      <li>PDV 2027 = PDV de referência 2026 por SKU reajustado pela categoria; cobertura de 97% do valor.</li>
+    </ol></div>
+  </div>
+  <details class="op" data-print open><summary>Reajustes 2027 por categoria</summary><div class="in scroll"><table id="tCat"></table></div></details>
+  <details class="op" data-print><summary>Rampa mensal de receita e compra</summary><div class="in scroll"><table id="tRampa"></table></div></details>
+  <details class="op"><summary>Referências de crescimento das indústrias (aba Premissas)</summary><div class="in scroll"><table>
+    <thead><tr><th>Indústria</th><th>Crescimento esperado</th><th>Referência</th></tr></thead>
+    <tbody>
+    <tr><td>Unilever</td><td>~3%</td><td style="white-space:normal;text-align:left">Faturamento global previsto de cerca de €63,6 bi, com ganho de preço e volume</td></tr>
+    <tr><td>General Mills (Yoki)</td><td>até 1%</td><td style="white-space:normal;text-align:left">Crescimento orgânico modesto, alinhado à expectativa global</td></tr>
+    <tr><td>Mondelez</td><td>4% a 6%</td><td style="white-space:normal;text-align:left">Meta de crescimento anual em mercados emergentes e desenvolvidos</td></tr>
+    <tr><td>PepsiCo</td><td>—</td><td style="white-space:normal;text-align:left">Plano de investimento de R$ 1,2 bi para dobrar de tamanho no Brasil</td></tr>
+    <tr><td>Danone</td><td>10% ou mais</td><td style="white-space:normal;text-align:left">Manter crescimento de dois dígitos com inovação e eficiência</td></tr>
+    <tr><td>Nestlé</td><td>5% a 7%</td><td style="white-space:normal;text-align:left">Investimento de R$ 6 bi em capacidade e inovação</td></tr>
+    <tr><td>L'Oréal</td><td>5% a 7%</td><td style="white-space:normal;text-align:left">Cuidados com pele e cabelo e expansão digital</td></tr>
+    </tbody></table><p class="note">Referências de mercado registradas na planilha (horizonte 2025); não entram no cálculo do orçamento.</p></div></details>
+  <p class="note">Validação da base: 2.542 SKUs com código · 265 com reajuste médio · residual de CMV de R$ 932 e de receita de R$ 1.392 frente às metas.</p>
+</section>
+
+<style>
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  .side,.top .btn,.mnav,.filt,#toast{display:none!important}
+  :root{color-scheme:light}
+  main{margin:0}.top{position:static;backdrop-filter:none}
+  body{background:#fff;color:#10241b}
+  .sec{break-inside:auto;page-break-before:always;border:0;max-width:none}
+  .sec:first-of-type{page-break-before:auto}
+  .panel,.k,details.op{break-inside:avoid}
+  th{position:static}.tsk{max-height:none;overflow:visible}
+  details.op>summary::before{display:none}
+}
+</style>
+<div style="padding:24px max(3vw,16px);font-size:13px;color:var(--mut)">Tabelas e gráficos em reais; nos cartões de destaque, em milhões de reais. Negativos entre parênteses. Desconto = quanto abaixo do PDV compramos ou vendemos (ex.: comprar a 11,5% do PDV = 88,5% de desconto), calculado só nos SKUs com PDV. "Pontos" = diferença entre dois percentuais (ex.: margem de 24,6% para 33,0% = 8,4 pontos).</div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d)=>Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mi=(v,d=1)=>v==null||!isFinite(v)?'—':(v<0?'('+nf(v/1e6,d)+')':nf(v/1e6,d));
+const pc=(v,d=1)=>v==null||!isFinite(v)?'—':(v<0?'('+nf(v*100,d)+'%)':nf(v*100,d)+'%');
+const pp=(v,d=1)=>{if(v==null||!isFinite(v))return '—';const r=Math.round(v*100*10**d)/10**d;return (r>0?'+':r<0?'−':'')+nf(r,d)+' pontos'};
+const vr=v=>v==null||!isFinite(v)?'—':(v>0?'+':v<0?'−':'')+nf(v*100,0)+'%';
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',6000)};
+let D,ITENS=null,nm={};
+const N=k=>nm[k]||k;
+
+/* soma de meses com reconstrução das bases de PDV */
+function agg(src,months){
+  const a={cb:0,fb:0,ce:0,fe:0,me:0,vb:0,ve:0,cbh:0,fbh:0,pdvB:0,ceh:0,pdvC:0,feh:0,pdvV:0};
+  for(const m of months){const r=src[m];if(!r)continue;
+    a.cb+=r.cb||0;a.fb+=r.fb||0;a.ce+=r.ce||0;a.fe+=r.fe||0;a.me+=r.me||0;a.vb+=r.vb||0;a.ve+=r.ve||0;
+    if(r.pcb){const h=(r.cb||0)*(r.covcb||0);a.cbh+=h;a.pdvB+=h/r.pcb;a.fbh+=(r.fb||0)*(r.covfb||0)}
+    if(r.pce){const h=(r.ce||0)*(r.covce||0);a.ceh+=h;a.pdvC+=h/r.pce}
+    if(r.pve){const h=(r.fe||0)*(r.covfe||0);a.feh+=h;a.pdvV+=h/r.pve}}
+  a.pcb=a.pdvB?a.cbh/a.pdvB:null;a.pvb=a.pdvB?a.fbh/a.pdvB:null;a.pce=a.pdvC?a.ceh/a.pdvC:null;a.pve=a.pdvV?a.feh/a.pdvV:null;
+  a.mb=a.fb-a.cb;a.mgb=a.fb?a.mb/a.fb:null;a.mge=a.fe?a.me/a.fe:null;return a}
+const ALL=[1,2,3,4,5,6,7,8,9,10,11,12],YTD=[1,2,3,4,5,6,7,8,9];
+const srcOf=ind=>ind?D.indmes[ind]:D.mes;
+
+/* gráfico combinado barras + linhas */
+const charts=[];
+const rs=v=>v==null||!isFinite(v)?'—':(v<0?'(':'')+'R$ '+Math.round(Math.abs(v)).toLocaleString('pt-BR')+(v<0?')':'');
+const tv=v=>v==null||!isFinite(v)?'—':(v<0?'(':'')+Math.round(Math.abs(v)).toLocaleString('pt-BR')+(v<0?')':'');
+const rsAx=(v,sm)=>{if(!v)return 'R$ 0';if(sm)return v>=1e6?'R$ '+nf(v/1e6,v%1e6?1:0)+' mi':'R$ '+nf(v/1e3,0)+' mil';return 'R$ '+Math.round(v).toLocaleString('pt-BR')};
+function combo(id,get){
+  const el=$('#'+id),s=el.querySelector('svg');
+  const tip=document.createElement('div');tip.className='tip';el.appendChild(tip);let G=null;
+  const draw=()=>{const c=get(),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+    const sm=W<560,L=sm?62:118,R=sm?38:52,T=14,B=26,iw=W-L-R,ih=H-T-B,n=12,gw=iw/n;
+    const bv=c.bars.flatMap(b=>b.v.map(x=>Math.max(0,x||0))),bmax=Math.max(1,...bv);const step=niceStep(bmax/4),ymax=step*Math.ceil(bmax/step);
+    let lmin=0,lmax=1;if(c.lr){lmin=c.lr[0];lmax=c.lr[1]}
+    const y=v=>T+ih-(v/ymax)*ih,y2=v=>T+ih-((v-lmin)/(lmax-lmin))*ih;let o='';
+    for(let i=0;i<=Math.round(ymax/step);i++){const v=i*step,yy=y(v);o+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${rsAx(v,sm)}</text>`}
+    const nt=Math.round((lmax-lmin)/.1)<=6?Math.round((lmax-lmin)/.1):4;for(let i=0;i<=nt;i++){const v=lmin+(lmax-lmin)*i/nt;o+=`<text x="${W-R+6}" y="${y2(v)+4}">${nf(v*100,0)}%</text>`}
+    const nb=c.bars.length,bw=Math.min(22,(gw*0.72)/nb);
+    for(let m=0;m<n;m++){const cx=L+gw*m+gw/2;
+      o+=`<rect class="hb" data-m="${m}" x="${L+gw*m}" y="${T}" width="${gw}" height="${ih}" fill="transparent"/>`;
+      c.bars.forEach((b,j)=>{const v=Math.max(0,b.v[m]||0);if(!v)return;const x=cx-(nb*bw)/2+j*bw;
+        o+=`<rect x="${x}" y="${y(v)}" width="${bw-2}" height="${y(0)-y(v)}" rx="3" fill="${b.c}" pointer-events="none"/>`});
+      o+=`<text x="${cx}" y="${H-6}" text-anchor="middle">${sm?MES[m][0]:MES[m]}</text>`}
+    c.lines.forEach(l=>{let p='',dots='',br=1;l.v.forEach((v,m)=>{if(v==null||v<lmin||v>lmax){br=1;return}const cx=L+gw*m+gw/2,yy=y2(v);p+=(br?'M':'L')+cx+' '+yy;br=0;dots+=`<circle cx="${cx}" cy="${yy}" r="${sm?2.5:3.5}" fill="${l.c}" pointer-events="none"/>`});
+      o+=`<path d="${p}" fill="none" stroke="${l.c}" stroke-width="2.5" ${l.dash?'stroke-dasharray="5 4"':''} pointer-events="none"/>`+dots});
+    s.innerHTML=o;G={c,L,gw,W}};
+  const show=e=>{const h=e.target.closest('.hb');if(!h||!G){tip.style.display='none';return}const m=+h.dataset.m,c=G.c;
+    let t=`<b>${MESL[m]}</b>`;
+    c.bars.forEach(b=>{const v=b.v[m];if(v==null||(!v&&b.n.includes('2026')&&m>8))return;t+=`<div><i style="background:${b.c}"></i>${esc(b.n)}: <b>${rs(v||0)}</b>${v<0?'<br><small>devoluções maiores que as vendas no mês</small>':''}</div>`});
+    c.lines.forEach(l=>{const v=l.v[m];if(v==null)return;t+=`<div><i class="ln" style="background:${l.c}"></i>${esc(l.n)}: <b>${pc(v)}</b></div>`});
+    tip.innerHTML=t;tip.style.display='block';const r=el.getBoundingClientRect(),cx=G.L+G.gw*m+G.gw/2;
+    const left=cx+G.gw/2+8+tip.offsetWidth>r.width?cx-G.gw/2-8-tip.offsetWidth:cx+G.gw/2+8;tip.style.left=Math.max(0,left)+'px';tip.style.top='8px'};
+  s.addEventListener('mousemove',show);s.addEventListener('click',show);s.addEventListener('mouseleave',()=>tip.style.display='none');
+  const ro=new ResizeObserver(draw);ro.observe(s);charts.push(draw);return draw}
+function niceStep(x){const p=10**Math.floor(Math.log10(x)),f=x/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+const ser=(src,k)=>ALL.map(m=>src[m]?.[k]??null);
+const serE=(src,k)=>ALL.map(m=>m<=9?(src[m]?.[k]??null):null);
+const one=k=>k==null?null:1-k;
+const kpi=(l,v,c,dark)=>`<div class="k${dark?' dark':''}"><div class="l">${l}</div><div class="v num">${v}</div><div class="c">${c}</div></div>`;
+const cmp=(b,e)=>e?`<b class="${b<e?'n':''}">${vr(b/e-1)}</b>`:'';
+
+function renderVisao(){
+  const t=agg(D.mes,ALL),e=t,bY=agg(D.mes,YTD);
+  $('#kVisao').innerHTML=
+    kpi('Faturamento 2027','R$ '+mi(t.fb)+' <small>milhões</small>',`Realizado jan–set/26: R$ ${mi(t.fe)} milhões · jan–set/27 ${cmp(bY.fb,t.fe)}`,true)+
+    kpi('Compra bruta 2027','R$ '+mi(t.cb)+' <small>milhões</small>',`Realizado jan–set/26: R$ ${mi(t.ce)} milhões · jan–set/27 ${cmp(bY.cb,t.ce)}`)+
+    kpi('Margem comercial 2027','R$ '+mi(t.mb)+' <small>milhões · '+pc(t.mgb)+'</small>',`Realizado: R$ ${mi(t.me)} milhões · ${pc(t.mge)} · <b>${pp(t.mgb-t.mge)}</b>`)+
+    kpi('Volume 2027',nf(t.vb/1e6,2)+' <small>milhões de caixas</small>',`Realizado jan–set/26: ${nf(t.ve/1e6,2)} milhões de caixas`);
+  combo('cVisao',()=>({bars:[{n:'Faturamento 2026',v:serE(D.mes,'fe'),c:'var(--old)'},{n:'Faturamento 2027',v:ser(D.mes,'fb'),c:'var(--bar)'}],
+    lines:[{n:'Margem % 2027',v:ALL.map(m=>D.mes[m].fb?(D.mes[m].fb-D.mes[m].cb)/D.mes[m].fb:null),c:'var(--viv)'},{n:'Margem % 2026',v:ALL.map(m=>m<=9&&D.mes[m].fe?D.mes[m].me/D.mes[m].fe:null),c:'var(--mut)',dash:1}],lr:[0,.4]}))}
+
+function indRows(){return Object.keys(D.ind).map(k=>({k,...agg(D.indmes[k],ALL)})).sort((a,b)=>b.fb-a.fb||b.fe-a.fe)}
+
+function renderCompra(){
+  const t=agg(D.mes,ALL);
+  $('#hCompra').textContent=`Comprar R$ ${mi(t.cb)} mi mantendo ${pc(one(t.pcb))} de desconto médio sobre o PDV`;
+  $('#kCompra').innerHTML=kpi('Compra bruta 2027','R$ '+mi(t.cb)+' <small>milhões</small>',`Realizado jan–set/26: R$ ${mi(t.ce)} milhões`,true)+
+    kpi('Desconto de entrada 2027',pc(one(t.pcb)),`Compra a ${pc(t.pcb)} do PDV`)+
+    kpi('Desconto de entrada realizado',pc(one(t.pce)),`Jan–set/26 · compra a ${pc(t.pce)} do PDV · mesmo nível do orçamento`)+
+    kpi('Compra líquida realizada','R$ '+mi(D.total.cle)+' <small>milhões</small>',`${pc(1-D.total.cle/t.ce)} de impostos/descontos sobre a bruta (2026)`);
+  combo('cCompra',()=>({bars:[{n:'Compra 2026',v:serE(D.mes,'ce'),c:'var(--old)'},{n:'Compra 2027',v:ser(D.mes,'cb'),c:'var(--bar)'}],
+    lines:[{n:'Desconto 2027',v:ser(D.mes,'pcb').map(one),c:'var(--viv)'},{n:'Desconto 2026',v:serE(D.mes,'pce').map(one),c:'var(--mut)',dash:1}],lr:[.6,1]}));
+  const R=indRows().filter(r=>r.cb||r.ce);
+  $('#tCompra').innerHTML=`<thead><tr><th>Indústria</th><th>Compra jan–set 2026</th><th>Compra 2027 (orçado)</th><th>% da compra total 2027</th><th>Desconto de compra 2026</th><th>Desconto de compra 2027</th><th>Diferença</th></tr></thead><tbody>`+
+    R.sort((a,b)=>b.cb-a.cb).map(r=>`<tr><td>${esc(N(r.k))}</td><td class="num">${rs(r.ce)}</td><td class="num">${rs(r.cb)}</td><td class="num">${pc(r.cb/t.cb)}</td><td class="num">${pc(one(r.pce))}</td><td class="num">${pc(one(r.pcb))}</td><td class="num ${dc(one(r.pcb)-one(r.pce))}">${r.pce&&r.pcb?pp(one(r.pcb)-one(r.pce)):'—'}</td></tr>`).join('')+
+    `</tbody><tfoot><tr><td>Total</td><td class="num">${rs(t.ce)}</td><td class="num">${rs(t.cb)}</td><td class="num">100,0%</td><td class="num">${pc(one(t.pce))}</td><td class="num">${pc(one(t.pcb))}</td><td class="num">${pp(one(t.pcb)-one(t.pce))}</td></tr></tfoot>`}
+const dc=v=>v==null||!isFinite(v)||Math.abs(v)<5e-4?'':v>0?'pos':'neg';
+
+function renderFat(){
+  const t=agg(D.mes,ALL);
+  $('#hFat').textContent=`Faturar R$ ${mi(t.fb)} mi com desconto médio de saída de ${pc(one(t.pvb))}`;
+  $('#kFat').innerHTML=kpi('Faturamento 2027','R$ '+mi(t.fb)+' <small>milhões</small>',`Realizado jan–set/26: R$ ${mi(t.fe)} milhões`,true)+
+    kpi('Desconto de saída 2027',pc(one(t.pvb)),`Venda a ${pc(t.pvb)} do PDV`)+
+    kpi('Desconto de saída realizado',pc(one(t.pve)),`Jan–set/26 · venda a ${pc(t.pve)} do PDV`)+
+    kpi('Preço médio por caixa 2027','R$ '+nf(t.fb/t.vb,2),`Realizado: R$ ${nf(t.fe/t.ve,2)} ${cmp(t.fb/t.vb,t.fe/t.ve)}`);
+  $('#nFat').textContent=`O desconto consolidado de 2027 é maior que o realizado por efeito de mix: indústrias com PDV alto, como Boticário, ganham participação (de ${pc(D.ind['BOTICARIO PRODUTOS DE BELEZA LTDA'].fe/t.fe)} para ${pc(D.ind['BOTICARIO PRODUTOS DE BELEZA LTDA'].fb/t.fb)} do faturamento). Dentro de cada indústria, o orçamento pede venda mais perto do PDV (ver Desafios).`;
+  combo('cFat',()=>({bars:[{n:'Faturamento 2026',v:serE(D.mes,'fe'),c:'var(--old)'},{n:'Faturamento 2027',v:ser(D.mes,'fb'),c:'var(--bar)'}],
+    lines:[{n:'Desconto 2027',v:ser(D.mes,'pvb').map(one),c:'var(--viv)'},{n:'Desconto 2026',v:serE(D.mes,'pve').map(one),c:'var(--mut)',dash:1}],lr:[.6,1]}));
+  const R=indRows().filter(r=>r.fb||r.fe);
+  $('#tFat').innerHTML=`<thead><tr><th>Indústria</th><th>Faturamento jan–set 2026</th><th>Faturamento 2027 (orçado)</th><th>% do faturamento 2026</th><th>% do faturamento 2027</th><th>Desconto de venda 2026</th><th>Desconto de venda 2027</th><th>Diferença</th></tr></thead><tbody>`+
+    R.map(r=>`<tr><td>${esc(N(r.k))}</td><td class="num">${rs(r.fe)}</td><td class="num">${rs(r.fb)}</td><td class="num">${pc(r.fe/t.fe)}</td><td class="num">${pc(r.fb/t.fb)}</td><td class="num">${pc(one(r.pve))}</td><td class="num">${pc(one(r.pvb))}</td><td class="num">${r.pve&&r.pvb?pp(one(r.pvb)-one(r.pve)):'—'}</td></tr>`).join('')+
+    `</tbody><tfoot><tr><td>Total</td><td class="num">${rs(t.fe)}</td><td class="num">${rs(t.fb)}</td><td class="num">100,0%</td><td class="num">100,0%</td><td class="num">${pc(one(t.pve))}</td><td class="num">${pc(one(t.pvb))}</td><td class="num">${pp(one(t.pvb)-one(t.pve))}</td></tr></tfoot>`}
+
+let selInd='';
+function renderMg(){
+  const src=srcOf(selInd),t=agg(src,ALL),nmx=selInd?N(selInd):'Consolidado';
+  $('#hMg').textContent=t.mge!=null?`Margem comercial ${t.mgb>=t.mge?'sobe':'cai'} de ${pc(t.mge)} para ${pc(t.mgb)} da receita${selInd?' em '+nmx:''}`:`Margem comercial de ${pc(t.mgb)} da receita em ${nmx}`;
+  $('#kMg').innerHTML=kpi('Margem comercial 2027','R$ '+mi(t.mb)+' <small>milhões · '+pc(t.mgb)+'</small>',`Realizado jan–set/26: R$ ${mi(t.me)} milhões · ${pc(t.mge)}`,true)+
+    kpi('Faturamento 2027','R$ '+mi(t.fb)+' <small>milhões</small>',`Realizado: R$ ${mi(t.fe)} milhões`)+
+    kpi('Desconto médio de compra',pc(one(t.pcb)),`Realizado: ${pc(one(t.pce))}`)+
+    kpi('Desconto médio de venda',pc(one(t.pvb)),`Realizado: ${pc(one(t.pve))}`);
+  $('#tMgChart').textContent='Mensalização · '+nmx;
+  const mg=(m,b,S=src)=>{const r=S[m];if(!r)return null;return b?(r.fb?(r.fb-r.cb)/r.fb:null):(m<=9&&r.fe>0?r.me/r.fe:null)};
+  mgDraw=mgDraw||combo('cMg',()=>{const s=srcOf(selInd);return{bars:[{n:'Faturamento 2026',v:serE(s,'fe'),c:'var(--old)'},{n:'Faturamento 2027',v:ser(s,'fb'),c:'var(--bar)'}],
+    lines:[{n:'Margem % 2027',v:ALL.map(m=>mg(m,1,s)),c:'var(--viv)'},{n:'Margem % 2026',v:ALL.map(m=>mg(m,0,s)),c:'var(--mut)',dash:1}],lr:[0,.5]}});
+  mgDraw();
+  const row=(l,f,cls='')=>`<tr><td>${l}</td>${ALL.map(m=>`<td class="num">${f(src[m]||{},m)}</td>`).join('')}<td class="num"><b>${f(t,0,1)}</b></td></tr>`;
+  $('#tMes').innerHTML=`<thead><tr><th>Valores em R$</th>${MES.map(m=>`<th>${m}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+
+    row('Faturamento 2026',(r,m,T)=>T?tv(t.fe):m<=9?tv(r.fe):'—')+row('Faturamento 2027',(r,m,T)=>tv(T?t.fb:r.fb))+
+    row('Compra 2027',(r,m,T)=>tv(T?t.cb:r.cb))+row('Margem 2026',(r,m,T)=>T?tv(t.me):m<=9?tv(r.me):'—')+
+    row('Margem 2027',(r,m,T)=>tv(T?t.mb:(r.fb||0)-(r.cb||0)))+row('Margem % 2026',(r,m,T)=>pc(T?t.mge:mg(m,0)))+
+    row('Margem % 2027',(r,m,T)=>pc(T?t.mgb:mg(m,1)))+row('Desconto compra 2027',(r,m,T)=>pc(one(T?t.pcb:r.pcb)))+
+    row('Desconto venda 2027',(r,m,T)=>pc(one(T?t.pvb:r.pvb)))+'</tbody>'}
+let mgDraw=null;
+
+function renderInd(){
+  const R=indRows().filter(r=>r.fb),t=agg(D.mes,ALL);
+  $('#tInd').innerHTML=`<thead><tr><th>Indústria</th><th>Compra 2027</th><th>Faturamento 2027</th><th>Margem 2027 (R$)</th><th>Margem 2026 (%)</th><th>Margem 2027 (%)</th><th>Desconto de compra</th><th>Desconto de venda</th><th>Ganho sobre o PDV</th></tr></thead><tbody>`+
+    R.map(r=>`<tr class="cl${r.k===selInd?' sel':''}" data-k="${esc(r.k)}" tabindex="0"><td>${esc(N(r.k))}</td><td class="num">${rs(r.cb)}</td><td class="num">${rs(r.fb)}</td><td class="num">${rs(r.mb)}</td><td class="num">${pc(r.mge)}</td><td class="num">${pc(r.mgb)}</td><td class="num">${pc(one(r.pcb))}</td><td class="num">${pc(one(r.pvb))}</td><td class="num">${r.pvb!=null?pp(r.pvb-r.pcb):'—'}</td></tr>`+(r.k===selInd?`<tr><td colspan="9" style="text-align:left"><div class="sku" id="skuBox">Carregando SKUs…</div></td></tr>`:'')).join('')+
+    `</tbody><tfoot><tr><td>Total</td><td class="num">${rs(t.cb)}</td><td class="num">${rs(t.fb)}</td><td class="num">${rs(t.mb)}</td><td class="num">${pc(t.mge)}</td><td class="num">${pc(t.mgb)}</td><td class="num">${pc(one(t.pcb))}</td><td class="num">${pc(one(t.pvb))}</td><td class="num">${pp(t.pvb-t.pcb)}</td></tr></tfoot>`;
+  if(selInd)renderSku()}
+async function loadItens(){if(ITENS)return ITENS;const r=await fetch('itens.json');ITENS=await r.json();return ITENS}
+async function renderSku(){const box=$('#skuBox');if(!box)return;
+  try{const it=(await loadItens()).filter(r=>r[2]===selInd).sort((a,b)=>b[5]-a[5]||b[7]-a[7]).slice(0,20);const b=$('#skuBox');if(!b)return;
+    b.innerHTML=`<h4>Top ${it.length} SKUs de ${esc(N(selInd))} por faturamento 2027</h4><div class="scroll tsk"><table><thead><tr><th>SKU</th><th>Caixas 2027</th><th>Compra 2026</th><th>Compra 2027</th><th>Faturamento 2026</th><th>Faturamento 2027</th><th>Compra % PDV</th><th>Venda % PDV</th></tr></thead><tbody>`+
+    it.map(r=>`<tr><td><b>${esc(r[0])}</b> ${esc(r[1])}</td><td class="num">${Number(r[3]).toLocaleString('pt-BR')}</td><td class="num">${rs(r[6],2)}</td><td class="num">${rs(r[4],2)}</td><td class="num">${rs(r[7],2)}</td><td class="num">${rs(r[5],2)}</td><td class="num">${pc(r[8])}</td><td class="num">${pc(r[9])}</td></tr>`).join('')+'</tbody></table></div>'}
+  catch(e){box.textContent='Não foi possível carregar a lista de SKUs.'}}
+
+let per=12;
+function renderDes(){
+  const M=per===12?ALL:YTD,t=agg(D.mes,M),tA=agg(D.mes,ALL);
+  const R=Object.keys(D.ind).map(k=>({k,...agg(D.indmes[k],M),fbA:agg(D.indmes[k],ALL).fb})).filter(r=>r.pcb&&r.pce&&r.pvb&&r.pve).sort((a,b)=>b.fbA-a.fbA).slice(0,15);
+  const up=R.filter(r=>r.pvb-r.pve>0.005);
+  $('#kDes').innerHTML=kpi('Crescimento de faturamento',vr(agg(D.mes,YTD).fb/tA.fe-1),`Jan–set/27 R$ ${mi(agg(D.mes,YTD).fb)} milhões vs R$ ${mi(tA.fe)} milhões realizado`,true)+
+    kpi('Aumento de margem exigido',pp(t.mgb-tA.mge),`Margem passa de ${pc(tA.mge)} para ${pc(t.mgb)} da receita`)+
+    kpi('Comprando % do PDV',pc(t.pcb),`Realizado ${pc(t.pce)} · mesmo nível do orçamento`)+
+    kpi('Vendendo % do PDV',pc(t.pvb),`Realizado ${pc(t.pve)} · cai por mudança no mix de indústrias`);
+  const mx=Math.max(...R.flatMap(r=>[r.pvb,r.pve,r.pcb,r.pce]))*1.08;
+  const l26='jan–set 2026',l27=per===12?'2027':'jan–set 2027';
+  const hd=t=>`<div class="db hd"><div>Indústria</div><div class="rs">${t}: ${l26} → ${l27}</div><div>% do PDV</div><div class="r">${l26} → ${l27}</div></div>`;
+  const db=(r,b,e,good,ve,vb)=>{const d=b-e,lo=Math.min(b,e),hi=Math.max(b,e);
+    return `<div class="db"><div>${esc(N(r.k))}</div><div class="rs num">${rs(ve)} → <b>${rs(vb)}</b><small>${ve>0?vr(vb/ve-1):''}</small></div><div class="trk"><span class="bar" style="left:${lo/mx*100}%;width:${(hi-lo)/mx*100}%"></span><span class="d e" style="left:${e/mx*100}%" title="Realizado ${pc(e)}"></span><span class="d b" style="left:${b/mx*100}%" title="Orçamento ${pc(b)}"></span></div><div class="r num">${pc(e)} → <b>${pc(b)}</b> <span style="color:${Math.abs(d)<.0005?'var(--mut)':(good(d)?'var(--g2)':'var(--neg)')}">${Math.abs(d)<.0005?'igual a 2026':pp(d)}</span></div></div>`};
+  const S=k=>R.reduce((a,r)=>a+(r[k]||0),0);
+  const tot=(lbl,ve,vb,e,b,strong)=>`<div class="db" style="${strong?'font-weight:700;border-top:2px solid var(--ink);border-bottom:0':'color:var(--mut)'}"><div>${lbl}</div><div class="rs num">${rs(ve)} → ${rs(vb)}<small>${ve>0?vr(vb/ve-1):''}</small></div><div></div><div class="r num">${e!=null?pc(e)+' → '+pc(b):''}</div></div>`;
+  const nO=Object.keys(D.ind).filter(k=>(D.ind[k].cb||D.ind[k].fb||D.ind[k].ce||D.ind[k].fe)).length-R.length;
+  const sub=(ke,kb,pe,pb,hE,dE,hB,dB)=>tot(`Subtotal das ${R.length} maiores`,S(ke),S(kb),S(hE)/S(dE),S(hB)/S(dB),1)+tot(`Demais ${nO} indústrias`,t[ke]-S(ke),t[kb]-S(kb),null,null,0)+tot('Total geral (todas as indústrias)',t[ke],t[kb],t[pe],t[pb],1);
+  $('#dbC').innerHTML=hd('Compra bruta')+R.map(r=>db(r,r.pcb,r.pce,d=>d<=0,r.ce,r.cb)).join('')+sub('ce','cb','pce','pcb','ceh','pdvC','cbh','pdvB');
+  $('#dbV').innerHTML=hd('Faturamento')+R.map(r=>db(r,r.pvb,r.pve,d=>d<=0,r.fe,r.fb)).join('')+sub('fe','fb','pve','pvb','feh','pdvV','fbh','pdvB');
+  const top=[...up].sort((a,b)=>(b.pvb-b.pve)*b.fbA-(a.pvb-a.pve)*a.fbA).slice(0,4);
+  $('#callDes').innerHTML=`<b>${up.length} das ${R.length}</b> maiores indústrias precisam vender mais perto do PDV do que em 2026 para entregar 33% de margem. Maiores esforços de preço, ponderados pelo faturamento:<ul>`+
+    top.map(r=>`<li>${esc(N(r.k))}: vender a <b>${pc(r.pvb)}</b> do PDV (realizado ${pc(r.pve)}, ${pp(r.pvb-r.pve)}); margem realizada ${pc(r.mge)}</li>`).join('')+
+    `</ul><div style="margin-top:8px">Na compra, o orçamento repete o desconto de entrada de 2026 SKU a SKU: qualquer reajuste da indústria acima do índice da categoria reduz a margem.</div>`}
+
+function renderPre(){
+  const t=agg(D.mes,ALL);
+  $('#kPre').innerHTML=kpi('Meta de compra (CMV)','R$ 134,0 <small>milhões</small>','Projetado R$ '+mi(t.cb)+' mi',true)+kpi('Meta de receita','R$ 200,0 <small>milhões</small>','Rampa de R$ 12 a 20 mi/mês')+
+    kpi('Margem bruta-alvo','33,0%','Teórica de dimensionamento: '+pc(t.mgb))+kpi('Caixas projetadas',nf(t.vb/1e6,2)+' <small>milhões de caixas</small>','2.542 SKUs com código');
+  const RJ={'Alimentos':.055,'Bebidas':.05,'Higiene e beleza':.06,'Limpeza doméstica':.05,'Outros bens de consumo':.051};
+  const C=Object.entries(D.cat).sort((a,b)=>b[1].fb-a[1].fb);
+  $('#tCat').innerHTML=`<thead><tr><th>Categoria</th><th>Reajuste 2027</th><th>Compra 2027</th><th>Faturamento 2027</th><th>Desconto de compra</th><th>Desconto de venda</th></tr></thead><tbody>`+
+    C.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${pc(RJ[k])}</td><td class="num">${rs(v.cb)}</td><td class="num">${rs(v.fb)}</td><td class="num">${pc(one(v.pcb))}</td><td class="num">${pc(one(v.pvb))}</td></tr>`).join('')+
+    `<tr><td>Sem categoria SAP</td><td class="num">5,3%</td><td colspan="4" style="text-align:left;color:var(--mut)">média dos cinco índices</td></tr></tbody>`;
+  $('#tRampa').innerHTML=`<thead><tr><th>Mês</th><th>Receita meta</th><th>Compra meta</th><th>Compra projetada</th><th>Margem %</th><th>Caixas</th></tr></thead><tbody>`+
+    ALL.map(m=>{const r=D.mes[m];return `<tr><td>${MESL[m-1]}</td><td class="num">${rs(r.fb)}</td><td class="num">${rs(r.fb*.67)}</td><td class="num">${rs(r.cb)}</td><td class="num">${pc((r.fb-r.cb)/r.fb)}</td><td class="num">${Math.round(r.vb).toLocaleString('pt-BR')}</td></tr>`}).join('')+
+    `</tbody><tfoot><tr><td>Total</td><td class="num">${rs(t.fb)}</td><td class="num">R$ 134.000.000</td><td class="num">${rs(t.cb)}</td><td class="num">${pc(t.mgb)}</td><td class="num">${Math.round(t.vb).toLocaleString('pt-BR')}</td></tr></tfoot>`}
+
+function fillSel(){const s=$('#fInd');s.innerHTML='<option value="">Consolidado</option>'+indRows().filter(r=>r.fb||r.fe).map(r=>`<option value="${esc(r.k)}">${esc(N(r.k))}</option>`).join('');
+  try{const v=localStorage.getItem('gx-b27-ind');if(v&&D.ind[v]){s.value=v;selInd=v}}catch(e){}}
+function setInd(k){selInd=k;$('#fInd').value=k;try{localStorage.setItem('gx-b27-ind',k)}catch(e){}renderMg();renderInd()}
+
+/* navegação */
+function activeNav(){const ids=['visao','compra','faturamento','margem','desafios','premissas'];let cur=ids[0];
+  for(const id of ids){const e=document.getElementById(id);if(e.getBoundingClientRect().top<160)cur=id}
+  $$('#nav a,#mnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))}
+addEventListener('scroll',activeNav,{passive:true});
+
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const syncTheme=()=>{$('#bTheme').textContent=isDark()?'Modo claro':'Modo escuro'};
+try{const t=localStorage.getItem('gx-b27-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+syncTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);
+new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+$('#bTheme').addEventListener('click',()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('gx-b27-theme',t)}catch(e){}syncTheme()});
+$('#bFull').addEventListener('click',async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){toast('Tela cheia indisponível nesta visualização. Abra o link em uma aba própria do navegador.')}});
+$('#bPdf').addEventListener('click',()=>{$$('details[data-print]').forEach(d=>d.open=true);try{window.print()}catch(e){}toast('Se a janela de impressão não abrir, abra o link em uma aba própria e use Ctrl+P → Salvar como PDF (paisagem).')});
+addEventListener('beforeprint',()=>$$('details[data-print]').forEach(d=>d.open=true));
+$('#fInd').addEventListener('change',e=>setInd(e.target.value));
+$('#tInd').addEventListener('click',e=>{const tr=e.target.closest('tr.cl');if(tr)setInd(tr.dataset.k===selInd?'':tr.dataset.k)});
+$('#tInd').addEventListener('keydown',e=>{const tr=e.target.closest('tr.cl');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setInd(tr.dataset.k===selInd?'':tr.dataset.k)}});
+$$('[data-per]').forEach(b=>b.addEventListener('click',()=>{per=+b.dataset.per;$$('[data-per]').forEach(x=>x.classList.toggle('on',x===b));renderDes()}));
+
+fetch('core.json').then(r=>r.json()).then(d=>{D=d;nm=d.nm||{};fillSel();renderVisao();renderCompra();renderFat();renderMg();renderInd();renderDes();renderPre();activeNav();
+  if(location.hash){const e=document.getElementById(location.hash.slice(1));if(e)e.scrollIntoView()}})
+.catch(e=>{$('#kVisao').innerHTML='<div class="k">Não foi possível carregar os dados do painel.</div>'});
+}
+</script>
+</body>
+</html>
